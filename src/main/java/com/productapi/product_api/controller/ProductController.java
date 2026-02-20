@@ -1,11 +1,12 @@
 package com.productapi.product_api.controller;
 import com.productapi.product_api.dto.ProductRequest;
 import com.productapi.product_api.dto.ProductResponse;
-
+import com.productapi.product_api.dto.ItemResponse;
+import java.util.List;
 import com.productapi.product_api.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.*;
-
+import com.productapi.product_api.dto.ItemRequest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
@@ -43,7 +44,17 @@ public Page<ProductResponse> list(
 
     return service.getAll(pageable);
 }
-
+    @PostMapping("/{id}/items")
+    public ResponseEntity<ItemResponse> createItem(
+            @PathVariable Integer id,
+            @Valid @RequestBody ItemRequest request
+    ) {
+        return ResponseEntity.status(201).body(service.createItem(id, request));
+    }
+    @GetMapping("/{id}/items")
+    public List<ItemResponse> items(@PathVariable Integer id) {
+        return service.getItems(id);
+    }
 
     @PutMapping("/{id}")
     public ProductResponse update(@PathVariable Integer id,

@@ -1,151 +1,268 @@
-#  Product API - Java Backend Assignment
+# Product Management API (Spring Boot) 
 
-This project is a RESTful Product Management API built using **Java 17** and **Spring Boot** as part of a Java Backend Developer technical assignment.
+A RESTful Product Management backend built using **Java 17+**, **Spring Boot**, **Spring Data JPA (Hibernate)**, **MySQL**, **Spring Security (JWT + Refresh Token)**, **Swagger/OpenAPI**, and **JUnit (H2 for tests)**.
 
----
-
-# Tech Stack
-
-- Java 17
-- Spring Boot 3
-- Spring Data JPA (Hibernate)
-- MySQL Database
-- Spring Security (JWT + Refresh Token)
-- Swagger / OpenAPI
-- JUnit 5 (Integration Testing with H2)
-- Docker & Docker Compose
 
 ---
 
-#  Features
+## Features Implemented
 
-- Full CRUD APIs for Products
-- Product ↔ Item relationship
-- JWT Authentication
-- Refresh Token Rotation
-- Role-based Authorization (ADMIN / USER)
-- Pagination Support
-- Input Validation (Jakarta Validation)
-- Global Exception Handling
-- Integration Testing using H2 Database
-- API Documentation using Swagger
-
----
-
-# API Versioning
-
-All APIs follow versioned structure:
-
-```
-/api/v1/
-```
-
-Example:
-
-```
-GET /api/v1/products
-```
+* Product CRUD APIs (`/api/v1/products`)
+* Item APIs under Product
+* JWT Authentication (Access Token)
+* Refresh Token Flow
+* Role-Based Authorization
+* Input Validation (Jakarta Validation)
+* Standard JSON Error Response
+* Pagination Support
+* Swagger/OpenAPI Documentation
+* Unit Testing using H2 Database
+* Dockerfile Included (Optional)
 
 ---
 
-#  Project Architecture
+##  Tech Stack
 
-Layered architecture is used:
-
-- Controller Layer
-- Service Layer
-- Repository Layer
-- Entity Models
-- DTOs
-- Security (JWT Filter + Config)
-- Exception Handling
+* Java 17+
+* Spring Boot 3.x
+* Spring Data JPA (Hibernate)
+* MySQL
+* Spring Security + JWT + Refresh Token
+* Swagger / OpenAPI
+* JUnit 5 + Mockito
+* H2 Database (Testing)
 
 ---
 
-#  Running Tests
+##  How to Run Project Locally (MySQL)
 
-Tests use **H2 In-Memory Database**.
+### 1️⃣ Create Database
 
-Run tests using:
+Run in MySQL:
 
+```sql
+CREATE DATABASE productdb;
 ```
-mvn test
+
+If schema errors occur:
+
+```sql
+DROP DATABASE productdb;
+CREATE DATABASE productdb;
 ```
 
 ---
 
-#  Run Application with Docker
+### 2️⃣ Configure Database
 
-## Step 1 — Build JAR
-
-```
-mvn clean package
-```
-
-## Step 2 — Run Containers
+Open:
 
 ```
-docker-compose up --build
+src/main/resources/application.properties
 ```
 
-Application will start at:
+Update:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/productdb
+spring.datasource.username=root
+spring.datasource.password=YOUR_PASSWORD
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+```
+
+---
+
+### 3️⃣ Run Application
+
+```bash
+mvn clean spring-boot:run
+```
+
+Application URLs:
 
 ```
 http://localhost:8080
-```
-
-Swagger UI:
-
-```
-http://localhost:8080/swagger-ui.html
+http://localhost:8080/swagger-ui/index.html
 ```
 
 ---
 
-#  Security Implementation
+##  Run Tests (H2 Database)
 
-- JWT Access Token
-- Refresh Token stored in database
-- Role-based Authorization
-- Stateless session management
-- Custom JWT Filter
-
----
-
-#  Database
-
-MySQL database is used with Docker container.
-
-Tables:
-
-- product
-- item
-- users
-- refresh_token
-
----
-
-#  API Documentation
-
-Swagger UI available at:
-
+```bash
+mvn test
 ```
-http://localhost:8080/swagger-ui.html
+
+Uses `application-test.properties`.
+
+---
+
+##  Authentication Flow (IMPORTANT)
+
+All `/api/v1/products/**` endpoints are secured.
+
+---
+
+###  Step 1 — Register User
+
+POST `/api/v1/auth/register`
+
+```json
+{
+  "username": "admin",
+  "password": "1234",
+  "role": "ADMIN"
+}
 ```
 
 ---
 
-#  How to Run Locally (Without Docker)
+###  Step 2 — Login (Get Tokens)
 
-1. Configure MySQL in `application.properties`
-2. Run:
+POST `/api/v1/auth/login`
 
+```json
+{
+  "username": "admin",
+  "password": "1234"
+}
 ```
-mvn spring-boot:run
+
+Response:
+
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9....",
+  "refreshToken": "xxxxxxxx-xxxx"
+}
 ```
 
 ---
 
-#  Author
+###  Step 3 — Authorize Swagger
 
-Sagar Thombare  
+Click **Authorize ** button in Swagger and paste:
+
+```
+Bearer <ACCESS_TOKEN>
+```
+
+Now protected APIs will work.
+
+---
+
+###  Step 4 — Refresh Token
+
+POST `/api/v1/auth/refresh`
+
+```json
+{
+  "refreshToken": "xxxxxxxx"
+}
+```
+
+Returns a new access token.
+
+---
+
+##  Product APIs
+
+### Create Product
+
+POST `/api/v1/products`
+
+```json
+{
+  "productName": "Laptop"
+}
+```
+
+---
+
+### Get Product By ID
+
+GET `/api/v1/products/{id}`
+
+---
+
+### List Products (Pagination)
+
+GET `/api/v1/products?page=0&size=5`
+
+---
+
+### Update Product
+
+PUT `/api/v1/products/{id}`
+
+---
+
+### Delete Product
+
+DELETE `/api/v1/products/{id}`
+
+---
+
+##  Item APIs
+
+### Create Item Under Product
+
+POST `/api/v1/products/{id}/items`
+
+```json
+{
+  "quantity": 2
+}
+```
+
+---
+
+### Get Items Of Product
+
+GET `/api/v1/products/{id}/items`
+
+---
+
+##  403 Error Solution
+
+If Swagger shows **403 Forbidden**:
+
+1. Login first
+2. Copy accessToken
+3. Click Authorize
+4. Paste:
+
+```
+<token>
+```
+
+---
+
+##  Docker
+
+Dockerfile and docker-compose.yml are included.
+
+Docker Desktop is optional — project runs fully using local MySQL.
+
+---
+
+##  Project Structure
+
+```
+controller/   → REST APIs
+service/      → Business Logic
+repository/   → Database Layer
+entity/       → JPA Entities
+dto/          → Request/Response Models
+config/       → Security Config
+util/         → JWT Filter & JWT Util
+exception/    → Global Error Handling
+```
+
+---
+
+##  Author
+
+**Sagar Thombare**
