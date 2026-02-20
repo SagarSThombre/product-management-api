@@ -1,0 +1,28 @@
+package com.productapi.product_api.exception;
+import jakarta.persistence.*;
+import lombok.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<?> notFound(ResourceNotFoundException ex){
+        return ResponseEntity.status(404).body(Map.of("error",ex.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> validation(MethodArgumentNotValidException ex){
+        Map<String,String> map=new HashMap<>();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(e->map.put(e.getField(),e.getDefaultMessage()));
+        return ResponseEntity.badRequest().body(map);
+    }
+}
